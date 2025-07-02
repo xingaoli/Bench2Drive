@@ -10,23 +10,31 @@ import matplotlib.cm as cm
 from tqdm import trange
 from utils import get_image_point, point_in_canvas_wh, edges, world_to_ego, get_forward_vector, calculate_cube_vertices, draw_dashed_line, vector_angle, get_weather_id
 
-def visualize_data(file_path, map_path, vis_bbox=True,  vis_top_down=True, vis_road=True, vis_lidar_bev=True, vis_lidar_to_back_image=True, vis_lidar_to_front_image=True, vis_lidar_to_front_left_image=True):
+def visualize_data(file_path, map_path, save_path, vis_bbox=False,  vis_top_down=False, vis_road=False, vis_lidar_bev=False, vis_lidar_to_back_image=False, vis_lidar_to_front_image=False, vis_lidar_to_front_left_image=False):
     print(f'file_path={file_path}')
     print(f'map_path={map_path}')
+    print(f'save_path={save_path}')
 
-    save_path = pathlib.Path(file_path.replace('v0','v0-vis'))
-    (save_path / 'camera' / 'rgb_front_3d_bbox').mkdir(parents=True, exist_ok=True)
-    (save_path / 'camera' / 'rgb_front_landmark').mkdir(parents=True, exist_ok=True)
-    (save_path / 'camera' / 'rgb_front_left_3d_bbox').mkdir(parents=True, exist_ok=True)
-    (save_path / 'camera' / 'rgb_front_right_3d_bbox').mkdir(parents=True, exist_ok=True)
-    (save_path / 'camera' / 'rgb_back_3d_bbox').mkdir(parents=True, exist_ok=True)
-    (save_path / 'camera' / 'rgb_back_left_3d_bbox').mkdir(parents=True, exist_ok=True)
-    (save_path / 'camera' / 'rgb_back_right_3d_bbox').mkdir(parents=True, exist_ok=True)
-    (save_path / 'camera' / 'rgb_top_down_3d_bbox').mkdir(parents=True, exist_ok=True)
-    (save_path / 'lidar'  / 'bev').mkdir(parents=True, exist_ok=True)
-    (save_path / 'lidar'  / 'front').mkdir(parents=True, exist_ok=True)
-    (save_path / 'lidar'  / 'front_left').mkdir(parents=True, exist_ok=True)
-    (save_path / 'lidar'  / 'back').mkdir(parents=True, exist_ok=True)
+    # save_path = pathlib.Path(file_path.replace('v1','v1-vis'))
+    save_path = pathlib.Path(save_path)
+    if vis_bbox is True:
+        (save_path / 'camera' / 'rgb_front_3d_bbox').mkdir(parents=True, exist_ok=True)
+        (save_path / 'camera' / 'rgb_front_left_3d_bbox').mkdir(parents=True, exist_ok=True)
+        (save_path / 'camera' / 'rgb_front_right_3d_bbox').mkdir(parents=True, exist_ok=True)
+        (save_path / 'camera' / 'rgb_back_3d_bbox').mkdir(parents=True, exist_ok=True)
+        (save_path / 'camera' / 'rgb_back_left_3d_bbox').mkdir(parents=True, exist_ok=True)
+        (save_path / 'camera' / 'rgb_back_right_3d_bbox').mkdir(parents=True, exist_ok=True)
+    if vis_top_down is True:
+        (save_path / 'camera' / 'rgb_top_down_3d_bbox').mkdir(parents=True, exist_ok=True)
+
+    if vis_road is True:
+        (save_path / 'camera' / 'rgb_front_landmark').mkdir(parents=True, exist_ok=True)
+
+    if vis_lidar_bev is True:
+        (save_path / 'lidar'  / 'bev').mkdir(parents=True, exist_ok=True)
+        (save_path / 'lidar'  / 'front').mkdir(parents=True, exist_ok=True)
+        (save_path / 'lidar'  / 'front_left').mkdir(parents=True, exist_ok=True)
+        (save_path / 'lidar'  / 'back').mkdir(parents=True, exist_ok=True)
 
     cam_map = {
         'CAM_FRONT': 'rgb_front',
@@ -402,8 +410,26 @@ if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description='argparse')
     parser.add_argument('--file_path','-f', type=str)
-    parser.add_argument('--map_path','-m', type=str)
-
+    parser.add_argument('--save_path', '-m', type=str)
+    # parser.add_argument('--map_path','-m', type=str)
+    parser.add_argument('--vis_mode', type=str)
     args = parser.parse_args()
-    map_path = f'./maps/Town{args.map_path}_HD_map.npz'
-    visualize_data(args.file_path, map_path, vis_bbox=True, vis_top_down=True, vis_road=True, vis_lidar_bev=True, vis_lidar_to_back_image=True, vis_lidar_to_front_image=True, vis_lidar_to_front_left_image=True)
+    vis_bbox, vis_top_down, vis_road = False, False, False
+    vis_road, vis_lidar_bev, vis_lidar_to_back_image = False, False, False
+    vis_lidar_to_front_image, vis_lidar_to_front_left_image = False, False
+    if args.vis_mode == 'vis_top_down':
+        vis_top_down = True
+        vis_bbox = True
+    elif args.vis_mode == 'vis_bbox':
+        vis_bbox = True
+    elif args.vis_mode == 'vis_road':
+        vis_road = True
+    else:
+        raise "Not Implementation"
+    file_path = args.file_path
+    # file_path = '/home/xingao/data/bench2drive_mini/bench2drive/v1/Accident_Town03_Route156_Weather0'
+    print(file_path.split('/'))
+    route_name = file_path.split('/')[-1].split('_')[-3]
+    map_prefix = '/'.join(file_path.split('/')[:-2])
+    map_path = f'{map_prefix}/maps/{route_name}_HD_map.npz'
+    visualize_data(args.file_path, map_path, args.save_path, vis_bbox=vis_bbox, vis_top_down=vis_top_down, vis_road=vis_road, vis_lidar_bev=vis_lidar_bev, vis_lidar_to_back_image=vis_lidar_to_back_image, vis_lidar_to_front_image=vis_lidar_to_front_image, vis_lidar_to_front_left_image=vis_lidar_to_front_left_image)
