@@ -8,3 +8,13 @@ output
 .idea
 
 carla_data_collection
+
+# =============================================================================
+# Configuration Files (ignore local configs, keep templates)
+# =============================================================================
+.env
+config/*.yaml
+!config/*.yaml.example
+
+leaderboard/scripts/run_evaluation_local.sh
+leaderboard/scripts/run_evaluation_debug_local.sh
