@@ -18,3 +18,5 @@ config/*.yaml
 
 leaderboard/scripts/run_evaluation_local.sh
 leaderboard/scripts/run_evaluation_debug_local.sh
+
+eval/
